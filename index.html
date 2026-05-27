@@ -1,0 +1,1242 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>OSIS SMPN 14 Balikpapan - Portal Resmi</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at 10% 20%, #0a192f, #020c1a);
+      color: #eef5ff;
+      min-height: 100vh;
+    }
+
+    /* LOGIN OVERLAY MULTI-ROLE */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(1, 8, 18, 0.98);
+      backdrop-filter: blur(16px);
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.4s ease;
+    }
+
+    .login-card {
+      background: rgba(12, 25, 48, 0.9);
+      border-radius: 2.5rem;
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.6), 0 0 0 1px rgba(59,130,246,0.3);
+      backdrop-filter: blur(20px);
+      text-align: center;
+      border: 1px solid rgba(59,130,246,0.4);
+    }
+
+    .login-logo {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #60a5fa, #2c7ed6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .login-card h2 {
+      font-size: 1.6rem;
+      margin-bottom: 0.2rem;
+    }
+
+    .role-selector {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 1.5rem 0;
+      flex-wrap: wrap;
+    }
+
+    .role-btn {
+      background: #0f2a44;
+      border: 1px solid #2c5a82;
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .role-btn.active {
+      background: #2563eb;
+      border-color: #60a5fa;
+      box-shadow: 0 0 10px #2563eb80;
+    }
+
+    .dynamic-form {
+      transition: 0.2s;
+    }
+
+    .input-group {
+      margin-bottom: 1rem;
+      text-align: left;
+    }
+
+    .input-group label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      display: block;
+      margin-bottom: 0.3rem;
+      color: #bbd7ff;
+    }
+
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 12px 16px;
+      background: #0a1622;
+      border: 1px solid #2c4f7a;
+      border-radius: 1.2rem;
+      color: white;
+      font-size: 0.95rem;
+    }
+
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.2);
+    }
+
+    .login-btn {
+      width: 100%;
+      background: linear-gradient(95deg, #1e5a9c, #3670b3);
+      border: none;
+      padding: 12px;
+      border-radius: 2rem;
+      font-weight: 700;
+      font-size: 1rem;
+      color: white;
+      cursor: pointer;
+      margin-top: 0.8rem;
+      transition: 0.2s;
+    }
+
+    .login-btn:hover {
+      background: linear-gradient(95deg, #2b6cb0, #3b82f6);
+      transform: scale(0.98);
+    }
+
+    /* Main App */
+    #appContainer {
+      display: none;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 1.5rem;
+      background: rgba(3, 15, 28, 0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #1e4970;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1rem;
+      background: linear-gradient(130deg, #90caf9, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .page-title-badge {
+      background: #102b44;
+      padding: 6px 16px;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .user-badge {
+      background: #1e3a5f;
+      padding: 5px 12px;
+      border-radius: 30px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      color: #f97316;
+      font-size: 1rem;
+      cursor: pointer;
+      margin-left: 8px;
+    }
+
+    /* ===== TAMBAHAN: TOMBOL DRIVE & ACCOUNT ===== */
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+    .drive-btn, .account-btn {
+      background: linear-gradient(135deg, #0f2e48, #071e30);
+      border: 1px solid #3b82f6;
+      border-radius: 40px;
+      padding: 6px 16px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .drive-btn {
+      background: linear-gradient(135deg, #1f6e43, #0f4a2e);
+      border-color: #facc15;
+    }
+    .drive-btn i {
+      color: #facc15;
+    }
+    .drive-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(37,99,235,0.3);
+      background: linear-gradient(135deg, #2a8a55, #1a5e3a);
+    }
+    .account-btn {
+      background: linear-gradient(135deg, #1e3a5f, #0e2a44);
+      border-color: #60a5fa;
+    }
+    .account-btn:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(135deg, #2a4a74, #1a3a5f);
+      box-shadow: 0 8px 20px rgba(96,165,250,0.2);
+    }
+
+    /* SEMUA PAGE TAMPIL LANGSUNG (tanpa navigasi) */
+    .page {
+      display: block !important;
+      margin-bottom: 2rem;
+    }
+
+    .content-section {
+      padding: 1.5rem;
+      padding-bottom: 0.5rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      border-left: 5px solid #3b82f6;
+      padding-left: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ========== CARD PENGENALAN OSIS (DIPERBARUI: RAPI, SINGKAT) ========== */
+    .intro-card {
+      background: linear-gradient(135deg, rgba(20, 65, 110, 0.9), rgba(4, 30, 55, 0.95));
+      backdrop-filter: blur(8px);
+      margin: 1.2rem 1.2rem 1.8rem 1.2rem;
+      border-radius: 1.8rem;
+      padding: 1.5rem;
+      border: 1px solid rgba(59, 130, 246, 0.6);
+      box-shadow: 0 20px 35px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(96, 165, 250, 0.2);
+      transition: all 0.2s;
+    }
+    .intro-card h2 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #facc15, #60a5fa);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .intro-card p {
+      line-height: 1.5;
+      font-size: 0.9rem;
+      color: #e2f0ff;
+      margin-bottom: 1rem;
+    }
+    .intro-highlight {
+      background: rgba(37, 99, 235, 0.25);
+      border-radius: 1rem;
+      padding: 0.7rem 1rem;
+      font-size: 0.85rem;
+      border-left: 4px solid #facc15;
+      margin: 0.5rem 0;
+    }
+
+    /* ========== DESAIN ULANG KARTU AGAR LEBIH KEREN ========== */
+    /* News Card & Grid Card */
+    .artikel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .news-card {
+      background: linear-gradient(145deg, #0b2a44, #041e30);
+      border-radius: 1.6rem;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      border: 1px solid #2f6a9e;
+      box-shadow: 0 10px 20px -8px rgba(0,0,0,0.5);
+      position: relative;
+    }
+    .news-card:hover { transform: translateY(-5px); border-color: #60a5fa; box-shadow: 0 20px 30px -12px #1e3a8a; }
+    .news-img {
+      height: 120px;
+      background: linear-gradient(145deg, #2266a0, #0e3a60);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+    }
+    .news-content { padding: 1rem; position: relative; z-index: 1; background: rgba(0,0,0,0.65); border-radius: 1rem; backdrop-filter: blur(2px); }
+    .news-category {
+      font-size: 0.7rem;
+      color: #bbf0ff;
+      background: #1f5a88;
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 30px;
+      letter-spacing: 0.5px;
+    }
+    .news-title { font-size: 1.1rem; font-weight: 700; margin: 8px 0; }
+
+    .grid-card {
+      background: linear-gradient(135deg, #102f4b, #082339);
+      border-radius: 1.5rem;
+      padding: 1.3rem;
+      border: 1px solid #3a70a0;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transition: all 0.25s;
+      height: 100%;
+    }
+    .grid-card:hover { border-color: #facc15; transform: translateY(-4px); background: linear-gradient(135deg, #143c5c, #0a2a44); }
+
+    /* ID CARD STYLE (Pembina & Pengawas) */
+    .id-card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+    .id-card {
+      background: linear-gradient(145deg, #0f2e48, #051e30);
+      border-radius: 1.6rem;
+      padding: 1.2rem;
+      border: 1px solid #4a80b0;
+      box-shadow: 0 15px 25px -10px black;
+      transition: all 0.25s;
+    }
+    .id-card:hover { transform: translateY(-5px); border-color: #60a5fa; background: linear-gradient(145deg, #163c5a, #072a40); }
+    .id-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 1px dashed #4a7fb5;
+      padding-bottom: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+    .id-avatar {
+      width: 55px;
+      height: 55px;
+      background: #2563eb40;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      color: #facc15;
+      overflow: hidden;
+    }
+    .id-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .id-name {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: -0.2px;
+    }
+    .id-role {
+      font-size: 0.7rem;
+      background: #2b6a9e;
+      display: inline-block;
+      padding: 2px 12px;
+      border-radius: 20px;
+      margin-top: 4px;
+    }
+    .id-detail {
+      font-size: 0.8rem;
+      margin: 6px 0;
+      color: #d9edff;
+      display: flex;
+      gap: 8px;
+      align-items: baseline;
+    }
+    .badge-status {
+      background: #f97316;
+      color: black;
+      font-weight: bold;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.65rem;
+      display: inline-block;
+    }
+    .badge-active { background: #10b981; color: white; }
+
+    /* Struktur card */
+    .struktur-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.2rem;
+    }
+    .avatar-icon {
+      width: 60px;
+      height: 60px;
+      background: linear-gradient(135deg, #2563eb, #1e3a8a);
+      border-radius: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 0.8rem;
+      color: #facc15;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.3);
+    }
+    .badge-jabatan {
+      font-size: 0.7rem;
+      background: #2563eb60;
+      display: inline-block;
+      padding: 4px 14px;
+      border-radius: 30px;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* FAB dan Modal */
+    .fab {
+      position: fixed;
+      bottom: 30px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      border: none;
+      color: white;
+      font-size: 1.8rem;
+      cursor: pointer;
+      z-index: 250;
+      box-shadow: 0 6px 18px #000000aa;
+      transition: 0.2s;
+    }
+    .fab:hover { transform: scale(1.05); background: #3b82f6; }
+    .fab-menu {
+      position: fixed;
+      bottom: 100px;
+      right: 20px;
+      background: #0e2840e6;
+      backdrop-filter: blur(16px);
+      border-radius: 2rem;
+      padding: 0.7rem;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 250;
+      border: 1px solid #3b82f6;
+    }
+    .fab-menu button {
+      background: #0e3653;
+      border: none;
+      padding: 8px 20px;
+      border-radius: 40px;
+      color: white;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.1s;
+    }
+    .fab-menu button:hover { background: #2563eb; }
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(12px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #0a1f35;
+      border-radius: 2rem;
+      width: 90%;
+      max-width: 500px;
+      border: 1px solid #2e69a8;
+    }
+    .modal-header {
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid #2d5480;
+      display: flex;
+      justify-content: space-between;
+    }
+    .modal-body { padding: 1.5rem; }
+    textarea, select {
+      width: 100%;
+      background: #071a2b;
+      border: 1px solid #2f6396;
+      border-radius: 1rem;
+      padding: 10px;
+      color: white;
+      margin: 8px 0;
+    }
+    .close-modal {
+      background: none;
+      border: none;
+      font-size: 1.8rem;
+      color: #aaa;
+      cursor: pointer;
+    }
+    .toast-msg {
+      background: #134b73;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 60px;
+      box-shadow: 0 5px 12px black;
+      font-size: 0.85rem;
+    }
+    /* ========== UI ASISTEN BARU YANG LEBIH BAGUS ========== */
+    .ai-chat-window {
+      height: 280px;
+      overflow-y: auto;
+      background: #03152a;
+      border-radius: 1.2rem;
+      padding: 0.8rem;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-bubble {
+      max-width: 85%;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      line-height: 1.4;
+      animation: fadeIn 0.2s ease;
+    }
+    .chat-bubble.bot {
+      background: linear-gradient(135deg, #0f3b5f, #0a2a44);
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      border: 1px solid #3b82f6;
+    }
+    .chat-bubble.user {
+      background: linear-gradient(135deg, #2563eb, #1e4a8a);
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+      color: white;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px);}
+      to { opacity: 1; transform: translateY(0);}
+    }
+    /* Account info card */
+    .account-info-card {
+      background: linear-gradient(135deg, #0b2a44, #041e30);
+      border-radius: 1.5rem;
+      padding: 1.2rem;
+      margin-bottom: 1rem;
+      border-left: 5px solid #facc15;
+    }
+    .logout-account-btn {
+      background: #dc2626;
+      color: white;
+      border: none;
+      border-radius: 40px;
+      padding: 10px;
+      width: 100%;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .logout-account-btn:hover { background: #b91c1c; }
+
+    .site-footer {
+      margin-top: 3rem;
+      background: linear-gradient(135deg, rgba(3, 20, 35, 0.95), rgba(2, 12, 25, 0.98));
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(59, 130, 246, 0.4);
+      border-radius: 2rem 2rem 0 0;
+      padding: 2rem 1.8rem 1.8rem;
+      position: relative;
+      width: 100%;
+      margin-bottom: 20px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .footer-col h4 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #90caf9, #3b82f6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: inline-block;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 0.8rem;
+    }
+    .social-icons a {
+      background: rgba(30, 58, 95, 0.6);
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #bbd7ff;
+      font-size: 1.3rem;
+      transition: all 0.3s ease;
+      border: 1px solid #2c5a82;
+      text-decoration: none;
+    }
+    .footer-contact {
+      list-style: none;
+      padding: 0;
+    }
+    .footer-contact li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      margin-bottom: 10px;
+      color: #bbd7ff;
+    }
+    .copyright {
+      text-align: center;
+      margin-top: 2rem;
+      padding-top: 1.2rem;
+      border-top: 1px dashed rgba(59, 130, 246, 0.3);
+      font-size: 0.7rem;
+    }
+    @media (max-width: 550px) {
+      .header { padding: 0.7rem 1rem; }
+      .user-badge { font-size: 0.65rem; }
+      .intro-card h2 { font-size: 1.1rem; }
+      .intro-card { padding: 1.2rem; margin: 1rem; }
+      .header-actions { order: 3; width: 100%; justify-content: flex-end; }
+    }
+
+    /* Background untuk artikel */
+    .news-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect width="800" height="600" fill="%231e3a5f"/><circle cx="400" cy="300" r="150" fill="%233b82f6" opacity="0.3"/><text x="400" y="320" font-size="40" text-anchor="middle" fill="%23facc15" font-family="Arial">📸 SPATLAS MEDIA</text></svg>');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.8;
+      z-index: 0;
+    }
+    .news-card > * {
+      position: relative;
+      z-index: 1;
+    }
+    .news-img {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loginOverlay" class="login-overlay">
+  <div class="login-card">
+    <div class="login-logo">📋 OSIS SMPN 14 BALIKPAPAN</div>
+    <h2>Portal Resmi</h2>
+    <p style="font-size:0.85rem; margin-bottom:1rem;">Silakan pilih peran dan isi data</p>
+    
+    <div class="role-selector">
+      <div class="role-btn" data-role="siswa">👨‍🎓 Siswa</div>
+      <div class="role-btn" data-role="guru">👩‍🏫 Guru</div>
+      <div class="role-btn" data-role="pembina">🏅 Pembina</div>
+      <div class="role-btn" data-role="tamu">👤 Tamu</div>
+    </div>
+
+    <div class="dynamic-form" id="dynamicForm">
+      <div class="input-group">
+        <label>Nama Lengkap</label>
+        <input type="text" id="inputNama" placeholder="Masukkan nama Anda">
+      </div>
+      <div id="extraFields"></div>
+      <button class="login-btn" id="btnLoginSubmit"><i class="fas fa-door-open"></i> Masuk Portal Osis</button>
+    </div>
+  </div>
+</div>
+
+<div id="appContainer">
+  <div class="header">
+    <div class="logo">🧑‍🎓 OSIS SMPN 14 BPN</div>
+    <div class="page-title-badge" id="pageNameHeader"><i class="fas fa-home"></i></div>
+    <div class="user-badge" id="userInfoBadge">
+      <i class="fas fa-user-check"></i> <span id="userDisplayName">Pengunjung</span>
+      <button class="reset-btn" id="resetSessionBtn" title="Ganti pengguna"><i class="fas fa-sync-alt"></i></button>
+    </div>
+    <!-- TOMBOL BARU: Google Drive dan Account -->
+    <div class="header-actions">
+      <button id="googleDriveBtn" class="drive-btn"><i class="fab fa-google-drive"></i> Kegiatan OSIS</button>
+      <button id="accountMenuBtn" class="account-btn"><i class="fas fa-id-card"></i> Akun</button>
+    </div>
+  </div>
+
+  <!-- CARD PENGENALAN OSIS (VERSI RAPI & SINGKAT) -->
+  <div class="intro-card">
+    <h2><i class="fas fa-graduation-cap"></i> SELAMAT DATANG DI PORTAL RESMI OSIS SMPN 14 BALIKPAPAN!</h2>
+    <p>Halo, Sobat SPATLAS! 🎉 Selamat datang di pusat informasi / Portal
+    digital OSIS SMP Negeri 14 Balikpapan
+    periode 2026/2027!, tempat informasi seru, ide keren, dan semangat
+    kebersamaan berkumpul jadi satu. Di sini kalian bisa menjelajahi berita
+    terbaru, program unggulan, struktur pengurus, divisi, hingga profil pembina
+    dan dewan pengawas. Yuk jelajahi dan temukan hal-hal menarik yang siap
+    menambah semangatmu! 🚀✨</p>
+    <div class="intro-highlight">
+      <i class="fas fa-star-of-life"></i> <strong>Apa itu OSIS?</strong> Organisasi Siswa Intra Sekolah (OSIS) SMP Negeri 14 Balikpapan adalah wadah pembinaan kesiswaan yang bertujuan mengembangkan potensi, bakat, serta karakter siswa yang beriman, cerdas, dan berdaya saing.
+    </div>
+    <p>✨ Gunakan tombol <i class="fas fa-brain"></i> Asisten OSIS untuk Akses
+    informasi Lebih Cepat. Selamat menjelajah! #SuaraSpatlas  #SpatlasHebat</p>
+  </div>
+
+  <section id="home" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-newspaper"></i> Berita & Artikel Terkini</div>
+      <div class="artikel-grid" id="artikelContainer"></div>
+    </div>
+  </section>
+
+  <section id="program" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-calendar-check"></i> Program Unggulan</div>
+      <div class="artikel-grid" id="programContainer"></div>
+    </div>
+  </section>
+
+  <section id="struktur" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-users"></i> Kabinet Pengurus OSIS 2026/2027</div>
+      <div class="struktur-container" id="strukturContainer"></div>
+    </div>
+  </section>
+
+  <section id="divisi" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-layer-group"></i> Divisi & Departemen</div>
+      <div class="artikel-grid" id="divisiContainer"></div>
+    </div>
+  </section>
+
+  <section id="pembina" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-chalkboard-user"></i> Pembina OSIS</div>
+      <div class="id-card-grid" id="pembinaContainer"></div>
+    </div>
+  </section>
+
+  <section id="pengawas" class="page">
+    <div class="content-section">
+      <div class="section-title"><i class="fas fa-shield-alt"></i> Dewan Pengawas OSIS / Kakak Purna 2025</div>
+      <div class="id-card-grid" id="pengawasContainer"></div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4><i class="fas fa-school"></i> Tentang OSIS</h4>
+        <p>Organisasi Siswa Intra Sekolah (OSIS) SMP Negeri 14 Balikpapan adalah wadah pembinaan kesiswaan yang bertujuan mengembangkan potensi, bakat, serta karakter siswa yang beriman, cerdas, dan berdaya saing.</p>
+        <div class="social-icons">
+          <a href="https://www.instagram.com/wweareosis14?igsh=NnZpZDEzNGtwYWgz" target="_blank"><i class="fab fa-instagram"></i></a>
+          <a href="https://youtube.com/@osisspatlasbalikpapan?si=tWN2KpolmyI8JW7F" target="_blank"><i class="fab fa-youtube"></i></a>
+          <a href="#" target="_blank"><i class="fab fa-tiktok"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4><i class="fas fa-link"></i> Kontak & Media</h4>
+        <ul class="footer-contact">
+          <li><i class="fas fa-envelope"></i> weareosisspatlas@gmail.com</li>
+          <li><i class="fas fa-map-marker-alt"></i> Jl.Kutilang Raya</li>
+          <li><i class="fas fa-globe"></i> www.smpn14bpn.sch.id</li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4><i class="fas fa-code"></i> Developer</h4>
+        <p><strong>Spatlas Media Center</strong> <br></p>
+        
+        <p><i class="fas fa-certificate"></i> Dikelola Oleh Sekbid Komunikasi, Digitalisasi, Dan Publikasi</p>
+      </div>
+    </div>
+    <div class="copyright">
+      <i class="far fa-copyright"></i> 2026 - 2027 OSIS SMPN 14 Balikpapan
+      | Managed by Sekbid Komunikasi, Digitalisasi, Dan Publikasi | Version 2.1
+    </div>
+  </footer>
+  
+  <button class="fab" id="fabMainBtn"><i class="fas fa-brain"></i></button>
+</div>
+
+<div id="dynamicModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div class="modal-header"><h3 id="modalTitle">Menu</h3><button class="close-modal" onclick="closeModal()">&times;</button></div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+<div id="toastArea" style="position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%); z-index: 300;"></div>
+
+<script>
+  // ======================== DATA LENGKAP (SAMA PERSIS DENGAN ASLI) ========================
+  const newsArticles = [
+    { title: "Prestasi Akademik dan Nonakademik SMP Negeri 14 Balikpapan Tahun 2026", category: "Prestasi", summary: "SMP Negeri 14 Balikpapan merupakan salah satu sekolah negeri di bawah Kementerian Pendidikan Dasar dan Menengah yang berkomitmen membentuk generasi emas yang mandiri, inovatif, berakhlak mulia, serta unggul dalam literasi digital. Pada tahun 2026, SMPN 14 Balikpapan berhasil menunjukkan berbagai pencapaian membanggakan dengan masuk peringkat lima SMP paling berprestasi di Balikpapan dengan total 41 prestasi. Berbagai pencapaian tersebut meliputi terpilih sebagai kandidat sekolah rujukan Google berkat komitmennya dalam integrasi teknologi, literasi digital, dan inovasi pembelajaran berbasis kecerdasan buatan. Selain itu, Kepala SMPN 14 Balikpapan, Eny Fitriani, juga meraih penghargaan Juara 3 Kepala SMP Transformatif wilayah Balikpapan tahun 2025. Berbagai kegiatan ekstrakurikuler juga berhasil menorehkan prestasi, seperti Juara 1 lomba video penerapan 7 Kebiasaan Anak Indonesia Hebat tingkat provinsi, Juara 3 Balikpapan Got Talented, Juara 1 Honda Got Talented melalui penampilan seni musik dan tari tradisional, mempertahankan Juara 1 tingkat kota pada ajang Gala Siswa Indonesia (GSI) cabang sepak bola dengan skor 5–1, serta meraih Juara 2 Cerdas Cermat Festival Pioneering Smakenza.",
+    icon: "fa-microphone", imgIcon: "🏆" },
+    { title: "Pentas Seni Kelulusan Kelas IX dan Pelaksanaan ASAS Tahun 2026",
+    category: "Info", summary: "SMPN 14 Balikpapan akan melaksanakan kegiatan  Pentas Seni Kelulusan bagi siswa kelas IX pada tanggal 2 Juni 2026. Kegiatan ini menjadi salah satu momen spesial untuk merayakan kelulusan sekaligus  menampilkan kreativitas dan kebersamaan antar siswa. Dalam acara tersebut, akan ada berbagai penampilan menarik dari masing-masing kelas, seperti tari,musik, drama, dan penampilan kreatif lainnya yang telah dipersiapkan dengan baik. pentas seni ini diharapkan dapat menjadi kenangan indah bagi siswa kelas IX sebelum melanjutkan pendidikan ke jenjang berikutnya. Selain menjadi ajang hiburan, kegiatan ini juga menjadi wadah bagi siswa untuk mengekspresikan bakat, kreativitas, serta meningkatkan rasa percaya diri di depan banyak orang.Selanjutnya, mulai tanggal 3 Juni hingga 9 Juni 2026, kegiatan sekolah akan dilanjutkan dengan pelaksanaan Asesmen Sumatif Akhir Semester (ASAS) bagi siswa kelas VII dan VIII. Asesmen ini dilaksanakan sebagai bentuk penilaian akhir pembelajaran sekaligus menjadi salah satu penentu kenaikan kelas pada tahun ajaran berikutnya. Diharapkan seluruh siswa dapat mempersiapkan diri dengan baik dan mengikuti asesmen dengan jujur, tertib, serta penuh tanggung jawab.", icon:
+"fa-futbol", imgIcon: "📢" },
+    { title: "SMPN 14 Balikpapan Jadi Tuan Rumah FLS3N Tingkat Kota 2026", category: "Kegiatan", summary: "Pada tanggal 11–12 Mei 2026, SMPN 14 Balikpapan mendapat kesempatan dan kepercayaan menjadi tuan rumah kegiatan Festival dan Lomba Seni dan Sastra Siswa Nasional (FLS3N) tingkat kota jenjang SMP/MTs/sederajat. Kegiatan ini diikuti oleh berbagai sekolah di Kota Balikpapan dan berlangsung dengan meriah serta penuh semangat kreativitas. Dalam pelaksanaannya, terdapat 8 cabang lomba yang dipertandingkan, yaitu tari kreasi, musik tradisional, ilustrasi, menyanyi solo, ansambel campuran alat musik, mendongeng, pantomim, dan menulis cerita. Setiap peserta menampilkan kemampuan dan kreativitas terbaiknya sehingga suasana perlombaan berlangsung sangat menarik dan penuh apresiasi terhadap seni serta sastra. Pelaksanaan FLS3N ini bertujuan untuk menyeleksi dan mendapatkan talenta-talenta berprestasi yang nantinya akan menjadi wakil Kota Balikpapan jenjang SMP dalam seleksi FLS3N tingkat Provinsi Kalimantan Timur tahun 2026. Selain menjadi ajang kompetisi, kegiatan ini juga menjadi sarana untuk mengembangkan bakat, meningkatkan rasa percaya diri, sportivitas, serta mempererat hubungan antarsekolah.", icon: "fa-users", imgIcon: "🎓" },
+    { title: "Kegiatan Kurban dan Makan Bersama Warga SMPN 14 Balikpapan", category: "Sosial", summary: "Dalam rangka memperingati Hari Raya Idul adha, SMPN 14 Balikpapan akan melaksanakan kegiatan kurban pada tanggal 28 Mei 2026 Kegiatan ini dipersiapkan dan dikelola oleh para guru serta dibantu oleh anggota OSIS agar seluruh rangkaian acara dapat berjalan dengan lancar dan tertib. Hasil kurban nantinya akan dibagikan kepada masing-masing kelas serta seluruh warga sekolah sebagai bentuk kebersamaan dan kepedulian sosial. Daging kurban yang telah dibagikan kemudian akan dimasak dan diurus oleh pengurus atau komite kelas bersama siswa di setiap kelas. Selanjutnya, pada tanggal 29 Mei 2026 akan dilaksanakan kegiatan makan bersama di masing-masing kelas dengan menu olahan hasil kurban. Kegiatan ini diharapkan dapat mempererat rasa kekeluargaan, kebersamaan, dan solidaritas antarsiswa serta seluruh warga sekolah. Selain itu, kegiatan kurban juga menjadi pembelajaran untuk menanamkan nilai berbagi, kepedulian, dan rasa syukur dalam kehidupan sehari-hari.", icon: "fa-hand-holding-heart", imgIcon: "🤝" },
+    { title: "Kelas Google SMPN 14 Balikpapan Hadirkan Pembelajaran Modern dan Interaktif", category: "Edukasi", summary: "SMPN 14 Balikpapan memiliki program unggulan bernama “Kelas Google” yang mendukung proses pembelajaran berbasis teknologi digital. Dalam kegiatan belajar mengajar, siswa memanfaatkan Chromebook dan Smartboard untuk membantu memahami materi dengan lebih mudah, interaktif, dan menyenangkan. Penggunaan teknologi ini juga membuat suasana belajar menjadi lebih efektif karena siswa dapat mengakses materi, mengerjakan tugas, serta berdiskusi secara digital bersama guru dan teman-teman. Melalui Kelas Google, siswa tidak hanya belajar materi pelajaran, tetapi juga dibiasakan untuk menggunakan teknologi secara bijak dan produktif. Pembelajaran yang modern ini membantu meningkatkan kreativitas, kemampuan berpikir kritis, kerja sama, serta keterampilan digital yang sangat dibutuhkan di era sekarang. Selain itu, guru juga dapat menyampaikan materi dengan lebih menarik melalui tampilan visual dan media pembelajaran interaktif menggunakan Smartboard.", icon: "fa-robot", imgIcon: "🤖" },
+    { title: "Siswa SMPN 14 Balikpapan Raih Juara 1 Lomba O2SN Jenjang SMP/MTs/Sederajat Tingkat Kota Balikpapan 2026", category: "Olahraga",
+    summary: "Pada tanggal 25 Mei 2026, salah satu siswa kelas VIII G SMPN 14 Balikpapan, Diego Jericho B. mengikuti seleksi lomba Olimpiade Olahraga Siswa Nasional (O2SN) jenjang SMP/MTs/sederajat tingkat Kota Balikpapan di bidang atletik. Dalam perlombaan tersebut, terdapat tiga cabang yang dipertandingkan, yaitu sprint, tolak peluru, dan lompat jauh. Sebelum perlombaan dimulai, seluruh peserta terlebih dahulu melakukan pemanasan bersama dan pengambilan nomor peserta. Pada cabang sprint, perlombaan dilaksanakan secara bergantian antara peserta putri dan putra, kemudian hasil penilaian ditentukan berdasarkan catatan waktu tercepat yang dihitung dalam satuan detik. Selanjutnya pada cabang tolak peluru dan lompat jauh, setiap peserta diberikan kesempatan sebanyak tiga kali percobaan. Untuk tolak peluru, penilaian dilakukan berdasarkan jarak terjauh hasil tolakan peserta. Begitu pula pada lompat jauh yang dilaksanakan di area pasir, hasil terbaik dari tiga percobaan akan menjadi nilai akhir peserta. Melalui kerja keras, semangat yang tinggi serta doa & penyertaan Tuhan dala setiap proses yang dijalani Diego Jericho B. berhasil meraih Juara 1 tingkat Kota Balikpapan pada cabang atletik O2SN tahun 2026. Prestasi tersebut membuatnya berhak melanjutkan ke tahap seleksi tingkat Provinsi Kalimantan Timur sebagai wakil Kota Balikpapan. Prestasi ini diharapkan dapat menjadi motivasi bagi siswa lainnya untuk terus mengembangkan bakat dan kemampuan di bidang olahraga serta terus mengharumkani nama SMPN 14 Balikpapan.", icon:
+"fa-basketball", imgIcon: "⚽"
+    }
+  ];
+
+  const programData = [
+    { name: "Program Dari Sekbid Literasi, Jurnalistik, Dan Bahasa Asing", desc: "Mengembangkan kemampuan literasi dan komunikasi siswa melalui peluncuran EPISODE PODCAST SEKOLAH sebagai media informasi dan kreativitas.", icon: "fa-book" },
+    { name: "Program Dari Sekbid Keimanan & Ketakwaan", desc: "Berfokus pada peningkatan kepedulian terhadap kegiatan keagamaan dan menjaga kenyamanan sarana ibadah di sekolah melalui kegiatan Berjaga tempat wudhu wanita serta Membersihkan musholla.", icon: "fa-mosque" },
+    { name: "Program Dari Sekbid Kewirausahaan, kreativitas dan kemandirian", desc: "Berfokus pada pengembangan jiwa kewirausahaan siswa dengan Membuat program MoneyMakerBooth. yang memberikan wadah promosi bagi usaha atau karya yang dimiliki siswa, sekaligus mendorong kreativitas dan kemandirian dalam berwirausaha.", icon: "fa-flask" },
+    { name: "Program Dari Sekbid Hak Asasi Manusia", desc: "Menumbuhkan kepedulian terhadap lingkungan melalui program 1 Hari Tanpa Sampah Plastik sebagai langkah sederhana menjaga kebersihan sekolah.", icon: "fa-hand-holding-heart" }
+  ];
+
+  const divisiData = [
+    { name: "Divisi Keimanan Dan Ketakwaan", focus: "membangun, menjaga, dan meningkatkan nilai-nilai religius, akhlak, serta karakter spiritual siswa di lingkungan sekolah." },
+    { name: "Divisi Kepribadian Dan Budi Pekerti", focus: "berfokus pada pembentukan karakter, etika, sikap, dan perilaku positif siswa di lingkungan sekolah" },
+    { name: "Divisi Olahraga & Kesehatan", focus: "meningkatkan kesadaran siswa terhadap pentingnya hidup sehat, kebugaran jasmani, dan sportivitas di lingkungan sekolah." },
+    { name: "Divisi Kehidupan Berbangsa", focus: "membangun sikap cinta tanah air, menghargai keberagaman, dan menjaga semangat kebersamaan di lingkungan sekolah." },
+    { name: "Divisi Kewirausahaan", focus: "berperan dalam melatih kemampuan berbisnis, bekerja sama, mengelola kegiatan usaha, dan menciptakan peluang yang bermanfaat bagi sekolah maupun siswa." },
+    { name: "Divisi Komunikasi & Publikasi", focus: "menyebarkan informasi, mendokumentasikan kegiatan, serta membangun komunikasi yang baik antara OSIS, siswa, dan pihak sekolah" }
+  ];
+
+  const strukturReal = [
+    { jabatan: "KETUA UMUM", nama: "AWANG MUHAMMAD RAFI", ikon: "fa-crown" },
+    { jabatan: "WAKIL KETUA 1", nama: "FAIZAH SAKHI NUR AZIZAH", ikon: "fa-star" },
+    { jabatan: "WAKIL KETUA 2", nama: "NETANYA PP HUTABARAT", ikon: "fa-star" },
+    { jabatan: "KABID MPK", nama: "ANDI SHAQUILLA AURELIA MELIANTHA SYAM", ikon: "fa-users" },
+    { jabatan: "SEKRETARIS 1", nama: "MARIA HADIAN", ikon: "fa-envelope" },
+    { jabatan: "SEKRETARIS 2", nama: "RATU FEBLLE ICHSAN", ikon: "fa-envelope" },
+    { jabatan: "BENDAHARA 1", nama: "AULIA ZHAFIRA ADHANIYAH", ikon: "fa-coins" },
+    { jabatan: "BENDAHARA 2", nama: "RELIA AGUSTINATASYA SURYANDI", ikon: "fa-coins" },
+    { jabatan: "Seksi Keimanan & Ketakwaan", nama: "Ketua: FIRDA LAILAN N. | Wakil: NI MADE SAVITA", ikon: "fa-pray" },
+    { jabatan: "Seksi Kepribadian & Budi Pekerti", nama: "Ketua: ARINI RAHIMA | Anggota: MUHAMMAD FAHMI, FEBIOLA ZAHRA, ZILYA NUR RAHMAN", ikon: "fa-hand-peace" },
+    { jabatan: "Seksi Kehidupan Berbangsa", nama: "Ketua: MUHAMMAD ALIF R. | Anggota: DAFFA DWI, SABINE, DESCHA", ikon: "fa-flag" },
+    { jabatan: "Seksi Olahraga & Kesehatan", nama: "Ketua: MERCYA CAROLINE K. | Anggota: ERVIN, EIRENNE, AFITO", ikon: "fa-futbol" },
+    { jabatan: "Seksi Komunikasi & Publikasi", nama: "Ketua: ANDITHA JIHAN A. | Wakil: ALIFIA JUNIYANTI", ikon: "fa-newspaper" },
+    { jabatan: "Seksi Kewirausahaan", nama: "Ketua: ALVALISA CORY RANIA | Anggota: PIRLO, ALIYA, REZVAN", ikon: "fa-chart-line" },
+    { jabatan: "Seksi Literasi & Jurnalistik", nama: "Ketua: THEOPILUS ARISTO | Anggota: SALFA, RADHWA, NABIGH", ikon: "fa-book-open" },
+    { jabatan: "Seksi Prestasi & Kreasi Seni", nama: "Ketua: NABIL SYILFA | Anggota: CLAUDIA, FAJAR, AFIKHA", ikon: "fa-trophy" },
+    { jabatan: "Seksi HAM & Lingkungan", nama: "Ketua: ANDI VIDYHULWAH | Anggota: ANINDYA, AYLA, RISTY", ikon: "fa-hand-holding-heart" },
+    { jabatan: "Seksi Riset & HUMAS", nama: "Ketua: MYIESHA ALMIRA | Anggota: CHANTABORNEO, MUHAMMAD NABHIM", ikon: "fa-handshake" }
+  ];
+
+  // PEMBINA DENGAN FOTO DARI GOOGLE DRIVE (SAMA PERSIS ASLI)
+  const pembinaData = [
+    { nama: "Arbayah, S.Pd, M.M.Pd", jabatan: "Mantan Pembina Osis", angkatan:
+    "2022–2025", deskripsi: "Bu Arbayah, S.Pd, M.M.Pd merupakan Mantan guru IPA di SMP Negeri 14 Balikpapan. Beliau lahir pada 23 Agustus 1965 dan telah mendedikasikan dirinya di dunia pendidikan selama puluhan tahun. Perjalanan pengabdiannya dimulai di sebuah SMP pada tahun 1985–1994, kemudian dilanjutkan di SMP Negeri 14 Balikpapan sejak tahun 1995 hingga tahun 2025 sebelum memasuki masa purna tugas. Melalui dedikasi, pengalaman, serta pengabdiannya yang panjang, beliau telah menjadi sosok pendidik yang berperan besar dalam membimbing, mendidik, dan membentuk banyak generasi peserta didik",status: "Purna Tugas", foto: "" },
+    { nama: "Muhammad Mirwan Salmani, S.Pd, Gr.", jabatan: "Pembina OSIS",
+    angkatan: "2025-Sekarang", deskripsi: "Muhammad Mirwan Salmani adalah seorang guru Bahasa Inggris di SMP Negeri 14 Balikpapan. Lahir di Balikpapan, Indonesia pada 7 Juli 1991,  sekaligus founder dari Mr.One Course, sebuah lembaga pembelajaran yang dirancang untuk membuat proses belajar  Bahasa Inggris menjadi lebih menyenangkan, terstruktur, dan dapat diterapkan   dalam kehidupan sehari-hari.", status: "Aktif", foto:
+    "https://drive.google.com/thumbnail?id=19bxi689Xb_Z-SigMNxqrXTSxsPjgv6Ty&sz=w1000"
+    }
+  ];
+
+  const pengawasData = [
+    { nama: "Muhammad Kal El Zidane", kelas: "IX B", jabatanSebelum: "Ketua OSIS 2025", deskripsi: "", angkatan: "2025" },
+    { nama: "Michael Arthur Legowo", kelas: "IX G", jabatanSebelum: "Wakil Ketua OSIS 2025", deskripsi: "", angkatan: "2025" },
+    { nama: "Alisya Putri Pah", kelas: "IX C", jabatanSebelum: "Sekretaris OSIS 1", deskripsi: "", angkatan: "2025" },
+    { nama: "Qany Zachy Qeytaro", kelas: "IX A", jabatanSebelum: "Sekretaris OSIS 2", deskripsi: "", angkatan: "2025" },
+    { nama: "Satria Muhammad Ilmi", kelas: "IX B", jabatanSebelum: "Bendahara OSIS", deskripsi: "", angkatan: "2025" }
+  ];
+
+  // RENDER FUNCTIONS (SEMUA SAMA PERSIS, DIPERBAIKI UNTUK PEMBINA AGAR TIDAK ERROR)
+  function renderArticles() {
+    document.getElementById("artikelContainer").innerHTML = newsArticles.map(art => `
+      <div class="news-card">
+        <div class="news-img">${art.imgIcon} <i class="fas ${art.icon}" style="margin-left: 8px;"></i></div>
+        <div class="news-content">
+          <span class="news-category">${art.category}</span>
+          <div class="news-title">${art.title}</div>
+          <p style="font-size:0.85rem; color:#cbdff5;">${art.summary}</p>
+        </div>
+      </div>`).join('');
+  }
+  function renderPrograms() {
+    document.getElementById("programContainer").innerHTML = programData.map(p => `
+      <div class="grid-card"><i class="fas ${p.icon} fa-2x" style="color:#facc15;"></i>
+      <h3 style="margin:10px 0;">${p.name}</h3><p>${p.desc}</p></div>`).join('');
+  }
+  function renderStruktur() {
+    document.getElementById("strukturContainer").innerHTML = strukturReal.map(s => `
+      <div class="grid-card" style="text-align:center;">
+        <div class="avatar-icon"><i class="fas ${s.ikon} fa-2x"></i></div>
+        <h3 style="font-size:1rem;">${s.jabatan}</h3>
+        <p style="color:#c9e2ff; font-size:0.8rem;">${s.nama}</p>
+        <div class="badge-jabatan">Pengurus Aktif</div>
+      </div>`).join('');
+  }
+  function renderDivisi() {
+    document.getElementById("divisiContainer").innerHTML = divisiData.map(d => `
+      <div class="grid-card"><i class="fas fa-users fa-2x" style="margin-bottom:8px; color:#60a5fa;"></i>
+      <h3>${d.name}</h3><p>${d.focus}</p></div>`).join('');
+  }
+  // RENDER PEMBINA (DIPERBAIKI: CEK STATUS DENGAN AMAN)
+  function renderPembina() {
+    document.getElementById("pembinaContainer").innerHTML = pembinaData.map(p => {
+      let statusClass = "badge-status";
+      let statusText = p.status || "Tidak tersedia";
+      if (p.status && p.status.includes("Aktif")) statusClass += " badge-active";
+      return `
+      <div class="id-card">
+        <div class="id-card-header">
+          <div class="id-avatar">
+            <img src="${p.foto}" alt="${p.nama}" onerror="this.onerror=null;this.src='https://via.placeholder.com/55?text=No+Image'">
+          </div>
+          <div><div class="id-name">${p.nama}</div><div class="id-role">${p.jabatan}</div></div>
+        </div>
+        <div class="id-detail"><i class="fas fa-calendar-alt"></i> ${p.angkatan}</div>
+        <div class="id-detail"><i class="fas fa-align-left"></i> ${p.deskripsi}</div>
+        <div class="id-detail"><i class="fas fa-flag-checkered"></i> Status: <span class="${statusClass}">${statusText}</span></div>
+      </div>`}).join('');
+  }
+  function renderPengawas() {
+    document.getElementById("pengawasContainer").innerHTML = pengawasData.map(p => `
+      <div class="id-card">
+        <div class="id-card-header">
+          <div class="id-avatar"><i class="fas fa-user-shield"></i></div>
+          <div><div class="id-name">${p.nama}</div><div class="id-role">Pengawas OSIS</div></div>
+        </div>
+        <div class="id-detail"><i class="fas fa-users"></i> Kelas: ${p.kelas}</div>
+        <div class="id-detail"><i class="fas fa-history"></i> Jabatan Sebelumnya: ${p.jabatanSebelum}</div>
+        <div class="id-detail"><i class="fas fa-info-circle"></i> ${p.deskripsi}</div>
+        <div class="id-detail"><i class="fas fa-tag"></i> Angkatan: ${p.angkatan}</div>
+      </div>`).join('');
+  }
+
+  function renderAll() { 
+    renderArticles(); 
+    renderPrograms(); 
+    renderStruktur(); 
+    renderDivisi(); 
+    renderPembina(); 
+    renderPengawas(); 
+  }
+  
+  // LOGIN MULTI-ROLE (SAMA PERSIS DENGAN TAMBAHAN WAKTU LOGIN)
+  let currentUser = null;
+  let selectedRole = "siswa";
+  function updateFormByRole() {
+    const extraDiv = document.getElementById("extraFields");
+    if(selectedRole === "siswa") {
+      extraDiv.innerHTML = `<div class="input-group"><label>Kelas</label><select id="inputKelas"><option>VII A</option><option>VII B</option><option>VII C</option><option>VII D</option><option>VII E</option><option>VII F</option><option>VII G</option><option>VII H</option><option>VII I</option><option>VII J</option><option>VII K</option><option>VIII A</option><option>VIII B</option><option>VIII C</option><option>VIII D</option><option>VIII E</option><option>VIII F</option><option>VIII G</option><option>VIII H</option><option>VIII I</option><option>VIII J</option></select></div>
+      <div class="input-group"><label>Nomor Absen</label><input type="number" id="inputAbsen" placeholder="1-40" min="1" max="40"></div>
+      <div class="input-group"><label>Wali Kelas</label><input type="text" id="inputWali" placeholder="Nama Wali Kelas"></div>`;
+    } else if(selectedRole === "guru") {
+      extraDiv.innerHTML = `<div class="input-group"><label>NIP / NUPTK</label><input type="text" id="inputNip" placeholder="Masukkan NIP"></div>
+      <div class="input-group"><label>Mata Pelajaran</label><input type="text" id="inputMapel" placeholder="Contoh: Matematika"></div>`;
+    } else if(selectedRole === "pembina") {
+      extraDiv.innerHTML = `<div class="input-group"><label>Bidang Kepembinaan</label><input type="text" id="inputBidang" placeholder="Contoh: Kesiswaan, Rohani"></div>`;
+    } else {
+      extraDiv.innerHTML = `<div class="input-group"><label>Asal Instansi (opsional)</label><input type="text" id="inputAsal" placeholder="Contoh: Wali murid, umum"></div>`;
+    }
+  }
+  function doLogin() {
+    const nama = document.getElementById("inputNama").value.trim();
+    if(!nama) { showToast("Nama harus diisi!", "#d97706"); return; }
+    let userData = { role: selectedRole, nama: nama };
+    if(selectedRole === "siswa") {
+      const kelas = document.getElementById("inputKelas")?.value;
+      const absen = document.getElementById("inputAbsen")?.value.trim();
+      const wali = document.getElementById("inputWali")?.value.trim();
+      if(!kelas || !absen || !wali) { showToast("Semua data siswa harus diisi!", "#d97706"); return; }
+      if(isNaN(absen) || absen<1 || absen>40) { showToast("Nomor absen 1-40", "#d97706"); return; }
+      userData = { ...userData, kelas, absen, wali };
+    } else if(selectedRole === "guru") {
+      const nip = document.getElementById("inputNip")?.value.trim();
+      const mapel = document.getElementById("inputMapel")?.value.trim();
+      if(!nip) { showToast("NIP harus diisi", "#d97706"); return; }
+      userData = { ...userData, nip, mapel: mapel || "-" };
+    } else if(selectedRole === "pembina") {
+      const bidang = document.getElementById("inputBidang")?.value.trim() || "Pembina OSIS";
+      userData = { ...userData, bidang };
+    } else {
+      const asal = document.getElementById("inputAsal")?.value.trim() || "Umum";
+      userData = { ...userData, asal };
+    }
+    // Tambah waktu login
+    const loginTime = new Date().toLocaleString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    userData.loginTime = loginTime;
+    currentUser = userData;
+    localStorage.setItem("osis_user_session", JSON.stringify(currentUser));
+    document.getElementById("loginOverlay").style.display = "none";
+    document.getElementById("appContainer").style.display = "block";
+    updateUserBadge();
+    renderAll();
+    showToast(`✅ Selamat datang, ${nama} (${selectedRole === "siswa" ? "Siswa" : selectedRole === "guru" ? "Guru" : selectedRole === "pembina" ? "Pembina" : "Tamu"})`, "#2b6cb0");
+  }
+
+function updateUserBadge() {
+    if(currentUser) {
+      let display = `${currentUser.nama}`;
+      if(currentUser.role === "siswa") display += ` | ${currentUser.kelas} - No.${currentUser.absen}`;
+      else if(currentUser.role === "guru") display += ` | Guru`;
+      else if(currentUser.role === "pembina") display += ` | Pembina`;
+      else display += ` | Tamu`;
+      document.getElementById("userDisplayName").innerText = display;
+    }
+  }
+
+  function resetSession() {
+    localStorage.removeItem("osis_user_session");
+    location.reload();
+  }
+
+  function checkSession() {
+    const saved = localStorage.getItem("osis_user_session");
+    if(saved) {
+      currentUser = JSON.parse(saved);
+      document.getElementById("loginOverlay").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      updateUserBadge();
+      renderAll();
+    } else {
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("loginOverlay").style.display = "flex";
+    }
+  }
+
+  // ========== ASISTEN OSIS DENGAN UI BARU YANG LEBIH BAGUS ==========
+  function openGaulAssistant() {
+    const modal = document.getElementById("dynamicModal");
+    document.getElementById("modalTitle").innerHTML = "<i class='fas fa-microchip'></i> Asisten OSIS ✨";
+    document.getElementById("modalBody").innerHTML = `
+      <div id="aiChatWin" class="ai-chat-window">
+        <div class="chat-bubble bot"><i class="fas fa-robot"></i> Marhaban! 👋 Aku Asisten OSIS versi Keren, siap bantu kamu cari info seputar OSIS, program, struktur, atau sekedar ngobrol santai. Mulai aja tanyakan sesuatu!</div>
+      </div>
+      <div style="display:flex; gap:8px;"><input type="text" id="aiQuestion" placeholder="Contoh: Halo, apa kabar? atau Siapa ketua OSIS?" style="flex:1; background:#071a2b; border-radius:2rem; padding:10px; color:white; border:1px solid #3b82f6;"><button id="sendAiBtn" class="login-btn" style="width:auto; padding:0 20px;">Kirim</button></div>
+    `;
+    modal.style.display = "flex";
+    const chatDiv = document.getElementById("aiChatWin");
+    function addMsg(text, sender) {
+      const bubble = `<div class="chat-bubble ${sender}">${sender === 'bot' ? '<i class="fas fa-brain"></i> ' : '<i class="fas fa-user"></i> '}${text}</div>`;
+      chatDiv.innerHTML += bubble;
+      chatDiv.scrollTop = chatDiv.scrollHeight;
+    }
+    const getGaulAnswer = (q) => {
+      const query = q.toLowerCase().trim();
+      if (query.includes("halo") || query.includes("hai") || query.includes("hey") || query === "helo") {
+        return "Halo juga! 👋 Ada yang bisa aku bantu? Mau tanya soal OSIS, kegiatan sekolah, program kerja, struktur kepengurusan, divisi, agenda, atau hal lainnya juga boleh. Kalau lagi cari informasi, butuh penjelasan, atau sekadar penasaran tentang sesuatu, langsung aja tanyakan. Aku siap bantu semampunya biar informasi yang dicari lebih cepat ketemu. Gaskeun~ 🔥";
+      }
+      if (query.includes("apa kabar") || query.includes("kabar") || query.includes("how are you")) {
+        return "Kabar ane baik-baik aja, mantap jiwa! 😎 Kamu gimana? Semoga sehat selalu ya. Mau nanya-nanya seputar OSIS?";
+      }
+      if (query.includes("makasih") || query.includes("terima kasih") || query.includes("thanks")) {
+        return "Sama-sama, bro! Seneng bisa bantu. Jangan sungkan buat nanya lagi ya. Stay awesome! ✨";
+      }
+      if (query.includes("siapa nama kamu") || query.includes("nama kamu") || query.includes("kamu siapa")) {
+        return "Aku adalah Asisten OSIS, bisa dipanggil OSIS-Bot 🤖. Tugas ane membantu lo semua yang butuh info seputar OSIS SMPN 14 Balikpapan. Ada yang bisa dibantu?";
+      }
+      if (query.includes("jalan") || query.includes("lagi ngapain") || query.includes("lagi apa")) {
+        return "Lagi asyik ngobrol sama kamu nih! 😁 Sekaligus mantau kegiatan OSIS biar makin kece. Kamu sendiri lagi sibuk apa?";
+      }
+      if (query.includes("ketua")) return "🏅 Ketua OSIS kita: AWANG MUHAMMAD RAFI! Keren abis.";
+      if (query.includes("wakil")) return "Wakil Ketua 1: FAIZAH SAKHI NUR AZIZAH, Wakil Ketua 2: NETANYA PP HUTABARAT. Kompak kayu jati!";
+      if (query.includes("sekretaris")) return "Sekretaris 1: MARIA HADIAN, Sekretaris 2: RATU FEBLLE ICHSAN. Rapi dan cekatan! 📝";
+      if (query.includes("bendahara")) return "Bendahara 1: AULIA ZHAFIRA, Bendahara 2: RELIA AGUSTINATASYA & SURYANDI. Jago ngatur keuangan OSIS! 💰";
+      if (query.includes("seksi") || query.includes("bidang")) return "Ada 10 seksi bidang kece: Keimanan, Olahraga, Literasi, dll. Cek aja di halaman Struktur, banyak anak muda kreatif!";
+      if (query.includes("program")) return "Program unggulan: Podcast Sekolah 🎙️, MoneyMakerBooth 💸, dan 1 Hari Tanpa Sampah Plastik 🌍. Keren kan?";
+      if (query.includes("divisi")) return "Divisi OSIS: Keimanan, Kepribadian, Olahraga, Kehidupan Berbangsa, Kewirausahaan, Komunikasi & Publikasi. Dijamin seru!";
+      if (query.includes("pembina")) return "Pembina OSIS yang menjabat saat ini adalah Muhammad Mirwan Salmani. Cek halaman Pembina untuk Melihat informasi beliau. Gaskeun";
+      if (query.includes("pengawas")) return "Dewan Pengawas OSIS terdiri dari 5 alumni angkatan 2025. Cek halaman Pengawas untuk detailnya. Mereka pahlawan masa lalu! 🛡️";
+      if (query.includes("laporan") || query.includes("saran")) return "📢 Mau lapor atau kasih saran? Klik tombol + lalu 'Laporan & Saran' nanti connect ke WhatsApp OSIS langsung, gampang kan?";
+      if (query.includes("foto") || query.includes("gambar")) return "Eh, soal  foto, kita udah kasih foto dari Google Drive buat para pembina dan  Kegiatan Osis. Coba lihat halaman Pembina! 📸";
+      return "Wah, pertanyaan lo keren! 🤔 Tapi ane belum punya jawabannya nih. Coba tanya yang lain yuk, misal: 'ketua', 'program', 'pembina', atau sekedar 'halo' buat ngobrol santai.😄";
+    };
+    document.getElementById("sendAiBtn").onclick = () => {
+      const ques = document.getElementById("aiQuestion").value.trim();
+      if(!ques) return;
+      addMsg(ques, "user");
+      addMsg(getGaulAnswer(ques), "bot");
+      document.getElementById("aiQuestion").value = "";
+    };
+    document.getElementById("aiQuestion").addEventListener("keypress", (e) => { if(e.key === "Enter") document.getElementById("sendAiBtn").click(); });
+  }
+
+  function openReport() {
+    if(!currentUser) return;
+    const modal = document.getElementById("dynamicModal");
+    document.getElementById("modalTitle").innerHTML = "<i class='fab fa-whatsapp'></i> Kirim Laporan & Saran";
+    document.getElementById("modalBody").innerHTML = `
+      <label>Jenis</label>
+      <select id="reportType"><option>Saran</option><option>Kritik</option><option>Laporan Masalah</option></select>
+      <label>Pesan Detail</label>
+      <textarea id="reportMsg" rows="4" placeholder="Tulis saran/laporan..."></textarea>
+      <button id="sendWaBtn" class="login-btn" style="margin-top:12px;"><i class="fab fa-whatsapp"></i> Kirim ke WhatsApp OSIS</button>
+    `;
+    modal.style.display = "flex";
+    document.getElementById("sendWaBtn").onclick = () => {
+      const jenis = document.getElementById("reportType").value;
+      const pesan = document.getElementById("reportMsg").value.trim();
+      if(!pesan) { showToast("Isi pesan terlebih dahulu!", "#d97706"); return; }
+      let identitas = `${currentUser.nama} (${currentUser.role==="siswa"?`Siswa ${currentUser.kelas}`:currentUser.role==="guru"?`Guru`:currentUser.role==="pembina"?`Pembina`:`Tamu`})`;
+      const waNumber = "+6285828209172";
+      const fullText = `*LAPORAN OSIS*\nPengirim: ${identitas}\nJenis: ${jenis}\nPesan: ${pesan}`;
+      window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(fullText)}`, "_blank");
+      showToast("Terhubung ke WhatsApp OSIS", "#25D366");
+      closeModal();
+    };
+}
+
+  // ========== FITUR ACCOUNT ==========
+  function openAccountModal() {
+    if(!currentUser) { showToast("Anda belum login!", "#d97706"); return; }
+    const modal = document.getElementById("dynamicModal");
+    document.getElementById("modalTitle").innerHTML = "<i class='fas fa-id-card'></i> Informasi Akun";
+    let detailInfo = "";
+    if(currentUser.role === "siswa") detailInfo = `<i class='fas fa-school'></i> Kelas: ${currentUser.kelas} | No.Absen: ${currentUser.absen}<br><i class='fas fa-chalkboard'></i> Wali Kelas: ${currentUser.wali}`;
+    else if(currentUser.role === "guru") detailInfo = `<i class='fas fa-id-badge'></i> NIP: ${currentUser.nip}<br><i class='fas fa-book'></i> Mapel: ${currentUser.mapel}`;
+    else if(currentUser.role === "pembina") detailInfo = `<i class='fas fa-tasks'></i> Bidang: ${currentUser.bidang}`;
+    else detailInfo = `<i class='fas fa-globe'></i> Asal: ${currentUser.asal || "Tamu"}`;
+    const loginTimeDisplay = currentUser.loginTime ? `<i class='far fa-clock'></i> Login terakhir: ${currentUser.loginTime}` : `<i class='far fa-clock'></i> Sesi dimulai sekarang`;
+    document.getElementById("modalBody").innerHTML = `
+      <div class="account-info-card">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;"><i class="fas fa-user-circle fa-3x" style="color:#facc15;"></i><div><strong style="font-size:1.2rem;">${currentUser.nama}</strong><br><span class="badge-status" style="background:#3b82f6;">${currentUser.role.toUpperCase()}</span></div></div>
+        <div class="id-detail">${detailInfo}</div>
+        <div class="id-detail">${loginTimeDisplay}</div>
+      </div>
+      <button id="logoutFromAccount" class="logout-account-btn"><i class="fas fa-sign-out-alt"></i> Keluar / Ganti Akun</button>
+    `;
+    modal.style.display = "flex";
+    document.getElementById("logoutFromAccount").onclick = () => { resetSession(); closeModal(); };
+  }
+
+  // ========== TOMBOL GOOGLE DRIVE ==========
+  function openGoogleDrive() {
+    const driveUrl = "https://drive.google.com/drive/folders/1Srv_x9ih2Oq5IHXwTMVCk-WSnxtJPxp-"; // ganti dengan link kegiatan OSIS yang sebenarnya
+    window.open(driveUrl, "_blank");
+    showToast("📁 Membuka Google Drive - Kegiatan OSIS", "#1f6e43");
+  }
+
+  let fabActive = false;
+  function toggleFab() {
+    if(fabActive) { document.getElementById("dynamicFabMenu")?.remove(); fabActive = false; return; }
+    const menu = document.createElement("div");
+    menu.id = "dynamicFabMenu";
+    menu.className = "fab-menu";
+    menu.innerHTML = `<button id="aiFab"><i class="fas fa-brain"></i> Tanya Asisten OSIS </button><button id="reportFab"><i class="fab fa-whatsapp"></i> Laporan & Saran</button><button id="closeFab">✖ Develop by SMC Team</button>`;
+    document.body.appendChild(menu);
+    fabActive = true;
+    document.getElementById("aiFab")?.addEventListener("click", () => { openGaulAssistant(); removeFab(); });
+    document.getElementById("reportFab")?.addEventListener("click", () => { openReport(); removeFab(); });
+    document.getElementById("closeFab")?.addEventListener("click", () => removeFab());
+    function removeFab() { document.getElementById("dynamicFabMenu")?.remove(); fabActive = false; }
+  }
+
+  window.closeModal = function() { document.getElementById("dynamicModal").style.display = "none"; };
+  function showToast(msg, bg) {
+    const toast = document.createElement("div");
+    toast.className = "toast-msg";
+    toast.innerText = msg;
+    toast.style.background = bg || "#134b73";
+    document.getElementById("toastArea").appendChild(toast);
+    setTimeout(() => toast.remove(), 3000);
+  }
+
+  // EVENT LISTENERS (SEMUA ASLI + TAMBAHAN)
+  document.querySelectorAll(".role-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedRole = btn.dataset.role;
+      document.querySelectorAll(".role-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      updateFormByRole();
+    });
+  });
+  document.getElementById("btnLoginSubmit")?.addEventListener("click", doLogin);
+  document.getElementById("resetSessionBtn")?.addEventListener("click", resetSession);
+  document.getElementById("fabMainBtn")?.addEventListener("click", toggleFab);
+  // TAMBAHAN UNTUK TOMBOL BARU
+  document.getElementById("googleDriveBtn")?.addEventListener("click", openGoogleDrive);
+  document.getElementById("accountMenuBtn")?.addEventListener("click", openAccountModal);
+  // Optional: klik user badge untuk buka akun
+  document.getElementById("userInfoBadge")?.addEventListener("click", (e) => { if(e.target !== document.getElementById("resetSessionBtn")) openAccountModal(); });
+
+  updateFormByRole();
+  checkSession();
+  // Jika sudah login dan belum ada loginTime, tambahkan
+  if(currentUser && !currentUser.loginTime) {
+    currentUser.loginTime = new Date().toLocaleString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    localStorage.setItem("osis_user_session", JSON.stringify(currentUser));
+  }
+</script>
+</body>
+</html>
